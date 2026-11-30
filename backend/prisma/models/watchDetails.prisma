@@ -1,0 +1,25 @@
+model WatchDetails {
+  id                  String   @id @default(uuid())
+
+  // Foreign keys
+  userId              String
+  videoId             String
+
+  // Playback information
+  lastPositionSeconds Int      @default(0)
+  lastWatchedAt       DateTime @default(now())
+  completedAt         DateTime?
+
+  // Timestamps
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  // Relationships
+  user                User     @relation(fields: [userId], references: [id])
+  video               Video    @relation(fields: [videoId], references: [id])
+
+  // Constraints and indexes
+  @@unique([userId, videoId])
+  @@index([userId, lastWatchedAt])
+  @@index([videoId])
+}

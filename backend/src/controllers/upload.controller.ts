@@ -6,7 +6,6 @@ import { getSignedUrlService } from '../services/upload.service.ts';
 
 export async function getS3SignedUrl(req : Request,res : Response){
 
-    // Now what i have to figure out when some one will only send file/video then how to know its name and type
     try{
         const response = await getSignedUrlService(req.body);
 

@@ -1,6 +1,5 @@
 enum VideoStatus {
   PENDING_UPLOAD
-  UPLOADING
   UPLOADED
   PROCESSING
   READY
@@ -14,21 +13,49 @@ enum VideoVisibility {
 }
 
 model Video {
-  id           String  @id
-  title        String
-  description  String?
-  objectKey    String? @unique
-  thumbnailKey String?
+  id                    String         @id @default(uuid())
 
-  status     VideoStatus     @default(PENDING_UPLOAD)
-  visibility VideoVisibility @default(PRIVATE)
+  // Video metadata
+  title                 String
+  description           String?
 
-  userId String
-  user   User   @relation(fields: [userId], references: [id])
+  // S3 storage information
+  sourceObjectKey       String         @unique
+  hlsMasterPlaylistKey  String?        @unique
+  thumbnailKey          String?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  // Video properties
+  originalFileSizeBytes BigInt?
+  originalMimeType      String?
+  durationSeconds       Int?
 
-  @@index([userId])
+  // Ownership
+  userId                String
+  user                  User           @relation(fields: [userId], references: [id])
+
+  // Status and visibility
+  status                VideoStatus    @default(PENDING_UPLOAD)
+  visibility            VideoVisibility @default(PRIVATE)
+
+  // Publishing information
+  publishedAt           DateTime?
+  scheduledPublishAt    DateTime?
+
+  // Statistics
+  viewCount             Int            @default(0)
+
+  // Soft deletion
+  deletedAt             DateTime?
+
+  // Relations
+  watchDetails WatchDetails[]
+  
+  // Timestamps
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  // Indexes
+  @@index([userId, createdAt])
   @@index([status])
+  @@index([visibility, status, publishedAt])
 }
