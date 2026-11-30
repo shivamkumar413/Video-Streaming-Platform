@@ -1,7 +1,6 @@
-import { BucketType } from '@aws-sdk/client-s3';
 import type { S3EventRecord } from 'aws-lambda'
 
-export async function processVideo(record : S3EventRecord){
+export async function processVideo(record : S3EventRecord) : Promise<void>{
 
     const bucket = record.s3.bucket.name;
 
